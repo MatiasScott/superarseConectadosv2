@@ -15,6 +15,8 @@ $uploadFeedbackMessages = [
     'file_too_large' => 'El comprobante excede el tamaño máximo permitido de 5 MB.',
     'upload_failed' => 'No fue posible guardar el comprobante. Intenta nuevamente.',
     'mail_failed' => 'El comprobante se guardó, pero no fue posible enviar la notificación por correo.',
+    'invalid_payment_amount' => 'Ingresa un monto válido y mayor a cero.',
+    'missing_payment_identification' => 'No se pudo identificar al estudiante. Inicia sesión nuevamente.',
     'storage_failed' => 'No fue posible preparar el almacenamiento del comprobante.',
 ];
 

@@ -153,20 +153,29 @@ class PagoController
             return;
         } elseif ($vista === 'pasarela' && isset($_GET['cantidad']) && $userId) {
 
-            $cantidad_url = $_GET['cantidad'] ?? 0;
-            $cantidad_base = max(0.0, floatval($cantidad_url));
-            $referencia_raw = $_GET['referencia'] ?? "Pago de Superarse";
-
-            list($usec, $sec) = explode(" ", microtime());
-            $milisegundos = round($usec * 1000);
-            $tiempo_actual = date("H_i_s", $sec) . '_' . sprintf('%03d', $milisegundos);
-            $clientTransactionId = "Superarse_" . $tiempo_actual;
+            $cantidad_url = $_GET['cantidad'] ?? '';
+            $identificacion = trim((string) ($_SESSION['identificacion'] ?? ''));
+            if (!is_string($cantidad_url) || !preg_match('/^\d+(?:\.\d{1,2})?$/D', $cantidad_url)
+                || !is_finite((float) $cantidad_url) || (float) $cantidad_url <= 0
+                || (float) $cantidad_url >= PHP_INT_MAX / 100) {
+                $this->redirectToPagos('error=invalid_payment_amount');
+            }
+            if ($identificacion === '') {
+                $this->redirectToPagos('error=missing_payment_identification');
+            }
+            $cantidad_base = (float) $cantidad_url;
+            $referencia_raw = $_GET['referencia'] ?? '';
+            $referencia_raw = is_string($referencia_raw) ? trim($referencia_raw) : '';
+            // Compatibilidad con enlaces anteriores: nunca confiar en el ID de la URL.
+            $referencia_raw = preg_replace('/^ID:.*?\|\s*Ref:\s*/s', '', $referencia_raw);
+            $referencia_raw = 'ID: ' . $identificacion . ' | Ref: ' . ($referencia_raw !== '' ? $referencia_raw : 'Pago Estudiantil');
+            $clientTransactionId = 'Superarse_' . bin2hex(random_bytes(16));
 
             $GLOBALS['clientTransactionId'] = $clientTransactionId;
             $GLOBALS['amount'] = intval(round($cantidad_base * 100));
             $GLOBALS['amountWithoutTax'] = $GLOBALS['amount'];
             $GLOBALS['tax'] = 0.0;
-            $GLOBALS['referencia'] = htmlspecialchars($referencia_raw);
+            $GLOBALS['referencia'] = $referencia_raw;
             $GLOBALS['esPasarelaPayphone'] = true;
 
             $basePath = $this->basePath;

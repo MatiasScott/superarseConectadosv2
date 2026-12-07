@@ -110,7 +110,8 @@ document.addEventListener('DOMContentLoaded', function() {
   async function loadActividades() {
     tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-gray-500">Cargando...</td></tr>';
     try {
-      const resp = await fetch('/superarseconectadosv2/public/pasantias/actividadesDiariasJson', { method: 'GET' });
+      const basePath = (document.body.dataset.basepath || '').replace(/\/+$/, '');
+      const resp = await fetch(basePath + '/pasantias/actividadesDiariasJson', { method: 'GET' });
       const data = await resp.json();
       if (data.success) {
         actividades = data.actividades || [];

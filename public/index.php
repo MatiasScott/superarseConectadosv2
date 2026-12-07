@@ -651,6 +651,15 @@ switch ($uri) {
         break;
 
     /* PASANTÍAS */
+    case '/pasantias/actividadesDiariasJson':
+        if ($method !== 'GET') {
+            http_response_code(405);
+            header('Allow: GET');
+            exit();
+        }
+        (new PasantiaController())->actividadesDiariasJson();
+        exit();
+
     case '/pasantias/buscarEntidadPorRUC':
         (new PasantiaController())->buscarEntidadPorRUC();
         exit();

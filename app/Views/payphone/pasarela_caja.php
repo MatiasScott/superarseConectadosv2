@@ -38,7 +38,7 @@ $referencia = $GLOBALS['referencia'];
             tax: <?= $tax ?>,
             currency: "USD",
             storeId: "d3fcb722-dfe9-4e7c-8b33-cf8fbd309006",
-            reference: '<?= htmlspecialchars($referencia) ?>',
+            reference: <?= json_encode($referencia, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?>,
             successUrl: '<?= $basePath ?>/pago?status=success',
             failureUrl: '<?= $basePath ?>/pago?status=failure'
         }).render('pp-button');

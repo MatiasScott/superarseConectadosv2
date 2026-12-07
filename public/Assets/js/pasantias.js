@@ -51,7 +51,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const formData = new FormData();
             formData.append('ruc', ruc);
 
-            const response = await fetch('/superarseconectadosv2/public/pasantia/buscarEntidadPorRUC', {
+            const basePath = (document.body.dataset.basepath || '').replace(/\/+$/, '');
+            const response = await fetch(basePath + '/pasantias/buscarEntidadPorRUC', {
                 method: 'POST',
                 body: formData
             });

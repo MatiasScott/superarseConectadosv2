@@ -349,6 +349,25 @@ class PasantiaController
         exit();
     }
 
+    public function actividadesDiariasJson()
+    {
+        header('Content-Type: application/json; charset=UTF-8');
+        header('Cache-Control: no-store');
+        if (empty($_SESSION['authenticated']) || ($_SESSION['auth_role'] ?? '') !== 'student'
+            || empty($_SESSION['id_usuario'])) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Acceso no autorizado']);
+            return;
+        }
+        $practica = $this->pasantiaModel->getActivePracticaByUserId((int) $_SESSION['id_usuario']);
+        if (empty($practica['id_practica']) || empty($practica['estado_fase_uno_completado'])) {
+            echo json_encode(['success' => false, 'message' => 'No hay una práctica habilitada para el reporte diario.']);
+            return;
+        }
+        $actividades = $this->pasantiaModel->getActividadesDiarias((int) $practica['id_practica']);
+        echo json_encode(['success' => true, 'actividades' => $actividades], JSON_INVALID_UTF8_SUBSTITUTE);
+    }
+
     public function showActividadesDiarias()
     {
         $userId = $_SESSION['id_usuario'];
